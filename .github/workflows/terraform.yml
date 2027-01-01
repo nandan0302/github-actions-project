@@ -39,7 +39,7 @@ jobs:
           role-to-assume: arn:aws:iam::909427977929:role/GitHubActionsTerraformRole
           aws-region: us-east-1
       
-            - name: Verify AWS Identity
+      - name: Verify AWS Identity
         if: github.event_name == 'push'
         run: aws sts get-caller-identity
 
