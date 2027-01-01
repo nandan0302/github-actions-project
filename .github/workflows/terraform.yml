@@ -38,6 +38,17 @@ jobs:
         with:
           role-to-assume: arn:aws:iam::909427977929:role/GitHubActionsTerraformRole
           aws-region: us-east-1
+      
+            - name: Verify AWS Identity
+        if: github.event_name == 'push'
+        run: aws sts get-caller-identity
+
+      - name: Test S3 Access
+        if: github.event_name == 'push'
+        run: |
+          aws s3api head-object \
+            --bucket my-first-tf-bucket-54165315 \
+            --key github-actions-project/terraform.tfstate
 
       - name: Terraform Init (Push)
         if: github.event_name == 'push'
