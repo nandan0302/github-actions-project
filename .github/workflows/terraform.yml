@@ -43,13 +43,6 @@ jobs:
         if: github.event_name == 'push'
         run: aws sts get-caller-identity
 
-      - name: Test S3 Access
-        if: github.event_name == 'push'
-        run: |
-          aws s3api head-object \
-            --bucket my-first-tf-bucket-54165315 \
-            --key github-actions-project/terraform.tfstate
-
       - name: Terraform Init (Push)
         if: github.event_name == 'push'
         run: terraform init
