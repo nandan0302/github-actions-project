@@ -1,3 +1,4 @@
+
 name: Terraform CI Pipeline
 
 on:
@@ -27,14 +28,9 @@ jobs:
         with:
           terraform_version: 1.17.3
 
-      - name: Terraform Init
+      - name: Terraform Init (Pull Request)
+        if: github.event_name == 'pull_request'
         run: terraform init -backend=false
-
-      - name: Terraform Format Check
-        run: terraform fmt -check -recursive
-
-      - name: Terraform Validate
-        run: terraform validate
 
       - name: Configure AWS Credentials
         if: github.event_name == 'push'
@@ -42,6 +38,16 @@ jobs:
         with:
           role-to-assume: arn:aws:iam::909427977929:role/GitHubActionsTerraformRole
           aws-region: us-east-1
+
+      - name: Terraform Init (Push)
+        if: github.event_name == 'push'
+        run: terraform init
+
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive
+
+      - name: Terraform Validate
+        run: terraform validate
 
       - name: Terraform Plan
         if: github.event_name == 'push'
