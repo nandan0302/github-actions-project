@@ -1,4 +1,3 @@
-
 name: Terraform Destroy Pipeline
 
 on:
@@ -33,7 +32,14 @@ jobs:
         run: terraform init
 
       - name: Terraform Destroy Plan
-        run: terraform plan -destroy -input=false -no-color
+        run: terraform plan -destroy -input=false -no-color -out=tfplan
+
+      - name: Upload Destroy Plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: terraform-destroy-plan
+          path: tfplan
+          retention-days: 1
 
   terraform-destroy:
     name: Terraform Destroy
@@ -62,8 +68,10 @@ jobs:
       - name: Terraform Init
         run: terraform init
 
-      - name: Generate Final Destroy Plan
-        run: terraform plan -destroy -input=false -no-color -out=tfplan
+      - name: Download Destroy Plan
+        uses: actions/download-artifact@v4
+        with:
+          name: terraform-destroy-plan
 
       - name: Terraform Destroy
         run: terraform apply -input=false tfplan
